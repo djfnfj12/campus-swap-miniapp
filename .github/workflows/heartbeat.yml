@@ -1,0 +1,17 @@
+name: Heartbeat (keep service awake)
+
+on:
+  schedule:
+    # 每 5 分钟敲一次健康检查，防止 Railway 免费版服务休眠（UTC 时间）
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake up service
+        run: |
+          curl -fsS --retry 5 --retry-delay 10 --max-time 60 \
+            https://campus-swap-miniapp-production.up.railway.app/api/health
+          echo " heartbeat ok at $(date -u +%FT%TZ)"
